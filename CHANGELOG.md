@@ -4,6 +4,49 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## 0.3.0 - 2026-12-08
+
+### Added
+
+- **5-minute blocks for videos whose whole transcript is available.**
+  - Applies to recorded YouTube videos with captions, Vimeo, and sites with `<track>` captions.
+  - Each block is checked once, just before it plays, so results show up ahead of the speech.
+  - About 12 AI calls per hour watched instead of 60, with up to 5 claims per block, so far fewer web searches.
+  - Skipped parts are never sent.
+  - The card shows the time range it covers (e.g. `05:00–10:00`).
+- On YouTube the transcript comes from the caption file the player already downloads (`/api/timedtext`, json3).
+
+### Changed
+
+- Live streams, videos without captions, and captions that only load as the video plays keep the one-check-per-minute flow.
+- While a part covered by a sent block plays, the extension no longer switches to audio, even if captions are turned off.
+- When a chunk has more than 5 claims, the prompt asks the AI to pick the most important ones.
+
+## 0.2.3 - 2026-12-08
+
+### Fixed
+
+- **The panel's "Clear" deleted the whole history** without asking, and any site could embed the panel and trigger it. It now only empties the panel; deleting stays on the History page, behind a confirmation.
+- **A wrong key, disabled billing, no credit or a spent daily quota made every video chunk fail again**, once a minute, each with its own error card.
+  - Video chunks for that AI are now paused for 30 minutes, and each video gets a single error card.
+  - Saving the settings or any successful call ends the pause.
+  - Selected-text checks are never paused.
+- **Answers with citation markers after the JSON (e.g. `[1]`) were read as "nothing to check".** They are now parsed. An answer with no JSON at all shows an "unexpected format" error.
+- **Checks stayed on "Checking the web…" forever** when the browser closed or Chrome restarted the service worker mid-check. Leftovers are marked as interrupted on the next start.
+- **The History page jumped back to the first 50 items** whenever a new check arrived. It now keeps what "Load more" loaded.
+- **Keys could not be removed.** An emptied key field plus Save now removes it, and so does emptying the separate Gemini audio key.
+- **The panel and the History page broke** if the background didn't answer.
+- **The panel's "~30 seconds" text** now says about once a minute, matching the actual cadence.
+
+### Security
+
+- Page title, URL, earlier speech and already-checked claims were placed in the prompt outside the data delimiters, so a video title could carry instructions to the AI. They now go in a cleaned `<context>` block marked as data.
+
+### Changed
+
+- Text sent to the AI is capped at 12,000 characters.
+- Business-logic documentation in `business_logic/current/`.
+
 ## 0.2.2 - 2026-11-03
 
 ### Fixed
