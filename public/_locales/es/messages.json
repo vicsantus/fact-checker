@@ -1,0 +1,11 @@
+{
+  "description": {
+    "message": "Verificación de datos con IA: en vivo en YouTube, Vimeo, Twitch y cualquier video, y en cualquier texto seleccionado."
+  },
+  "actionTitle": {
+    "message": "Abrir Fact-Checker"
+  },
+  "commandCheckVideo": {
+    "message": "Verificar el video de esta página"
+  }
+}

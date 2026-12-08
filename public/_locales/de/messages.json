@@ -1,0 +1,11 @@
+{
+  "description": {
+    "message": "KI-Faktencheck: live auf YouTube, Vimeo, Twitch und jedem Video, sowie in jedem markierten Text."
+  },
+  "actionTitle": {
+    "message": "Fact-Checker öffnen"
+  },
+  "commandCheckVideo": {
+    "message": "Video auf dieser Seite prüfen"
+  }
+}

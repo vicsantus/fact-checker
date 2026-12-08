@@ -1,0 +1,16 @@
+{
+  "donateUrl": "https://ko-fi.com/your-name",
+  "ads": [
+    {
+      "url": "https://example.com/?ref=fact-checker",
+      "image": "https://example.com/banner-64x64.png",
+      "text": {
+        "en": "Example Co: reliable news, no paywall.",
+        "pt": "Example Co: notícias confiáveis, sem paywall.",
+        "es": "Example Co: noticias fiables, sin muro de pago.",
+        "fr": "Example Co : des infos fiables, sans paywall.",
+        "de": "Example Co: verlässliche Nachrichten, ohne Paywall."
+      }
+    }
+  ]
+}

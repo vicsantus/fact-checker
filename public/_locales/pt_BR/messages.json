@@ -1,0 +1,11 @@
+{
+  "description": {
+    "message": "Checagem de fatos com IA: ao vivo no YouTube, Vimeo, Twitch e qualquer vídeo, e em qualquer texto selecionado."
+  },
+  "actionTitle": {
+    "message": "Abrir Fact-Checker"
+  },
+  "commandCheckVideo": {
+    "message": "Checar o vídeo desta página"
+  }
+}

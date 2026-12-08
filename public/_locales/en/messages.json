@@ -1,0 +1,11 @@
+{
+  "description": {
+    "message": "AI fact-checking: live on YouTube, Vimeo, Twitch and any video, plus any text you select."
+  },
+  "actionTitle": {
+    "message": "Open Fact-Checker"
+  },
+  "commandCheckVideo": {
+    "message": "Check the video on this page"
+  }
+}

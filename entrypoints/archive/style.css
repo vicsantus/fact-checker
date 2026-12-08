@@ -1,0 +1,12 @@
+main { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
+.head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+h1 { margin: 0 0 12px; font-size: 24px; }
+#filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+#filters input, #filters select {
+  font: inherit; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--fg);
+}
+#q { flex: 1 1 220px; }
+.danger { color: var(--bad); }
+#sponsor:not(:empty) { margin-bottom: 16px; }
+#list { display: flex; flex-direction: column; gap: 12px; }
+#more { display: block; margin: 16px auto 0; }

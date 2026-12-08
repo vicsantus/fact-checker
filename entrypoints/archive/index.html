@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fact-Checker</title>
+  </head>
+  <body>
+    <main>
+      <header class="head">
+        <h1 data-i18n="historyTitle"></h1>
+        <span id="donate"></span>
+      </header>
+      <form id="filters" role="search">
+        <input id="q" type="search" data-i18n-placeholder="search" />
+        <select id="verdict">
+          <option value="" data-i18n="allVerdicts"></option>
+          <option value="true" data-i18n="verdict_true"></option>
+          <option value="false" data-i18n="verdict_false"></option>
+          <option value="misleading" data-i18n="verdict_misleading"></option>
+          <option value="unverified" data-i18n="verdict_unverified"></option>
+        </select>
+        <select id="source">
+          <option value="" data-i18n="allSources"></option>
+          <option value="video" data-i18n="onlyVideo"></option>
+          <option value="selection" data-i18n="onlySelection"></option>
+        </select>
+        <button id="export" type="button" data-i18n="exportJson"></button>
+        <button id="wipe" type="button" class="danger" data-i18n="deleteAll"></button>
+      </form>
+      <div id="sponsor"></div>
+      <div id="list" aria-live="polite"></div>
+      <button id="more" type="button" data-i18n="loadMore" hidden></button>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

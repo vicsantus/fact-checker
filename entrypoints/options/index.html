@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fact-Checker</title>
+    <meta name="manifest.open_in_tab" content="true" />
+  </head>
+  <body>
+    <main>
+      <header class="head">
+        <h1>Fact-Checker</h1>
+        <label class="lang"><span data-i18n="optLanguage"></span> <select id="lang"></select></label>
+      </header>
+      <p class="lead" data-i18n="optLead"></p>
+
+      <form id="form">
+        <section>
+          <h2 data-i18n="optStep1"></h2>
+          <div id="providers" role="radiogroup"></div>
+        </section>
+
+        <section>
+          <h2 data-i18n="optStep2"></h2>
+          <p class="muted" data-i18n="optKeyExplain"></p>
+          <div id="tutorial" class="card"></div>
+        </section>
+
+        <section>
+          <h2 data-i18n="optStep3"></h2>
+          <input id="key" type="password" autocomplete="off" spellcheck="false" data-i18n-placeholder="optKeyPlaceholder" />
+          <label class="show"><input id="show" type="checkbox" /> <span data-i18n="optShowKey"></span></label>
+        </section>
+
+        <section>
+          <h2 data-i18n="optAudioTitle"></h2>
+          <p class="muted" data-i18n="optAudioHelp"></p>
+          <p id="audio-same" class="ok" data-i18n="audioSameKey"></p>
+          <div id="audio-key">
+            <label for="gemini-key" data-i18n="audioGeminiKey"></label>
+            <input id="gemini-key" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…" />
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" data-i18n="audioGetFreeKey"></a>
+          </div>
+        </section>
+
+        <details>
+          <summary data-i18n="optAdvanced"></summary>
+          <label><span data-i18n="optModel"></span> <input id="model" list="models" autocomplete="off" spellcheck="false" /></label>
+          <datalist id="models"></datalist>
+          <p class="muted" data-i18n="optModelHelp"></p>
+        </details>
+
+        <div class="save-bar">
+          <button id="save" type="submit" class="primary" data-i18n="save"></button>
+          <p id="status" role="status"></p>
+        </div>
+      </form>
+
+      <p class="muted privacy" data-i18n="optPrivacy"></p>
+      <footer id="foot"></footer>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
