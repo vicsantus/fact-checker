@@ -102,9 +102,8 @@ async function remove(id: string) {
   notify();
 }
 
-async function clear(session?: string) {
-  if (session) for (const c of await recent(Infinity, session)) await done((await store('readwrite')).delete(c.id));
-  else await done((await store('readwrite')).clear());
+async function clear() {
+  await done((await store('readwrite')).clear());
   notify();
 }
 

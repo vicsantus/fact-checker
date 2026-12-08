@@ -19,14 +19,14 @@ const filters = (): Query => ({
   source: $<HTMLSelectElement>('source').value as Query['source'],
 });
 
-async function load(reset: boolean) {
-  if (reset) shown = 0;
-  const page = await ask('query', { ...filters(), offset: shown, limit: PAGE });
+// offset 0 replaces the list, anything else appends a page.
+async function load(offset: number, limit: number) {
+  const page = (await ask('query', { ...filters(), offset, limit })) ?? [];
   const cards = page.map((c) => checkView(c, () => ask('remove', c.id)));
-  if (reset) list.replaceChildren(...(cards.length ? cards : [h('p', { class: 'muted empty' }, t('historyEmpty'))]));
+  if (offset === 0) list.replaceChildren(...(cards.length ? cards : [h('p', { class: 'muted empty' }, t('historyEmpty'))]));
   else list.append(...cards);
-  shown += page.length;
-  more.hidden = page.length < PAGE;
+  shown = offset + page.length;
+  more.hidden = page.length < limit;
 }
 
 async function exportJson() {
@@ -44,10 +44,10 @@ async function main() {
   let timer: ReturnType<typeof setTimeout>;
   $('filters').addEventListener('input', () => {
     clearTimeout(timer);
-    timer = setTimeout(() => load(true), 250);
+    timer = setTimeout(() => load(0, PAGE), 250);
   });
   $('filters').addEventListener('submit', (e) => e.preventDefault());
-  more.addEventListener('click', () => load(false));
+  more.addEventListener('click', () => load(shown, PAGE));
   $('export').addEventListener('click', exportJson);
   $('wipe').addEventListener('click', () => confirm(t('confirmDeleteAll')) && ask('clear'));
 
@@ -55,8 +55,9 @@ async function main() {
   $('donate').append(donateLink(sponsor) ?? '');
   $('sponsor').append(sponsorCard(sponsor) ?? '');
 
-  await load(true);
-  onChecksChanged(() => load(true));
+  await load(0, PAGE);
+  // Live updates keep what "Load more" already brought in.
+  onChecksChanged(() => load(0, Math.max(shown, PAGE)));
 }
 
 main();

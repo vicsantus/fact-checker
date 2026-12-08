@@ -19,7 +19,7 @@ export default defineContentScript({
   registration: 'runtime',
   main() {
     if (document.getElementById('fact-checker-root')) return; // already checking this page
-    // Text tracks first (free and exact); the engine falls back to the audio after 15s without captions.
+    // Text tracks first (free and exact); the engine falls back to the audio after 5s without a caption source.
     checkNow({ session: () => location.href.replace(/#.*/, ''), video: mainVideo });
   },
 });

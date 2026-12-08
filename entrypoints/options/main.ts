@@ -60,11 +60,20 @@ async function closeTab() {
   else window.close();
 }
 
+async function removeKey() {
+  const next: Settings = { ...saved, keys: { ...saved.keys } };
+  delete next.keys[selected];
+  await settings.setValue(next);
+  saved = next;
+  setStatus(t('keyRemoved', PROVIDERS[selected].name), 'ok');
+}
+
 async function save(e: SubmitEvent) {
   e.preventDefault();
   const key = cleanKey(keyEl.value);
   keyEl.value = key;
-  if (!key) return keyEl.focus();
+  // An emptied field is how a key is taken out (privacy, shared computer).
+  if (!key) return saved.keys[selected] ? removeKey() : keyEl.focus();
 
   // Laypeople often pick one AI and paste another's key: switch for them.
   const detected = detectProvider(key);
@@ -77,13 +86,16 @@ async function save(e: SubmitEvent) {
     note = t('keyMismatch', PROVIDERS[selected].name, PROVIDERS[selected].keyPrefix!);
   }
 
-  const geminiKey = transcribesAudio(selected) ? '' : cleanKey(geminiKeyEl.value);
+  const geminiKey = transcribesAudio(selected) ? undefined : cleanKey(geminiKeyEl.value);
   const next: Settings = {
     ...saved,
     provider: selected,
-    keys: { ...saved.keys, [selected]: key, ...(geminiKey && { gemini: geminiKey }) },
+    keys: { ...saved.keys, [selected]: key },
     models: { ...saved.models, [selected]: modelEl.value.trim() },
   };
+  // The audio-only Gemini field: filled sets it, emptied removes it.
+  if (geminiKey) next.keys.gemini = geminiKey;
+  else if (geminiKey === '') delete next.keys.gemini;
 
   saveEl.disabled = true;
   setStatus(note + t('saving'), 'warn');
@@ -92,6 +104,7 @@ async function save(e: SubmitEvent) {
     if (geminiKey) await testConnection({ ...next, provider: 'gemini' });
     $('models').replaceChildren(...models.map((m) => h('option', { value: m })));
     await settings.setValue(next);
+    saved = next;
     setStatus(note + t('ready'), 'ok');
     setTimeout(closeTab, 2500);
   } catch (err) {

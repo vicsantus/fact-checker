@@ -55,7 +55,7 @@ const pt = {
   closePanel: 'Parar e fechar',
 
   clear: 'Limpar',
-  clearTitle: 'Apagar esta lista',
+  clearTitle: 'Limpar o painel (o histórico continua salvo)',
   settings: 'Configurações',
   history: 'Histórico',
   donate: 'Apoie o projeto ❤',
@@ -70,7 +70,7 @@ const pt = {
   noClaims: 'Nenhuma afirmação checável neste trecho.',
   noSources: '⚠️ Sem fontes: trate com cautela.',
   consulted: 'Fontes consultadas na busca:',
-  emptyVideo: 'Acompanhando o vídeo… as checagens aparecem aqui a cada ~30 segundos de fala.',
+  emptyVideo: 'Acompanhando o vídeo… as checagens aparecem aqui conforme ele avança.',
   emptyPanel:
     'Selecione um texto em qualquer página, clique com o botão direito e escolha “Checar com Fact-Checker”. Para vídeos, abra o YouTube, o Vimeo ou a Twitch, ou clique com o botão direito numa página com vídeo e escolha “Checar o vídeo desta página” (atalho Alt+Shift+F).',
 
@@ -118,6 +118,7 @@ const pt = {
   badgePaid: 'Pago: você precisa colocar crédito na conta da IA',
   openKeyPage: 'Abrir página da chave ↗',
   keySaved: 'Chave do {0} já salva.',
+  keyRemoved: 'Chave do {0} removida.',
   keyDetected: 'Essa chave é do {0}, então trocamos a IA escolhida. ',
   keyMismatch: '⚠️ Essa chave não parece ser do {0} (deveria começar com “{1}”). Confira se copiou a chave inteira. ',
   testing: '⏳ Testando sua chave…',
@@ -220,7 +221,7 @@ const en: Dict = {
   closePanel: 'Stop and close',
 
   clear: 'Clear',
-  clearTitle: 'Delete this list',
+  clearTitle: 'Clear this panel (the history keeps everything)',
   settings: 'Settings',
   history: 'History',
   donate: 'Support the project ❤',
@@ -235,7 +236,7 @@ const en: Dict = {
   noClaims: 'No checkable claims in this excerpt.',
   noSources: '⚠️ No sources: treat with caution.',
   consulted: 'Sources found by the search:',
-  emptyVideo: 'Following the video… checks show up here every ~30 seconds of speech.',
+  emptyVideo: 'Following the video… checks show up here as it plays.',
   emptyPanel:
     'Select text on any page, right-click and choose “Check with Fact-Checker”. For videos, open YouTube, Vimeo or Twitch, or right-click a page with a video and choose “Check the video on this page” (shortcut Alt+Shift+F).',
 
@@ -283,6 +284,7 @@ const en: Dict = {
   badgePaid: 'Paid: you need to add credit to your AI account',
   openKeyPage: 'Open the key page ↗',
   keySaved: '{0} key already saved.',
+  keyRemoved: '{0} key removed.',
   keyDetected: 'This key belongs to {0}, so we switched the selected AI. ',
   keyMismatch: '⚠️ This does not look like a {0} key (it should start with “{1}”). Make sure you copied the whole key. ',
   testing: '⏳ Testing your key…',
@@ -383,7 +385,7 @@ const es: Dict = {
   closePanel: 'Detener y cerrar',
 
   clear: 'Limpiar',
-  clearTitle: 'Borrar esta lista',
+  clearTitle: 'Limpiar el panel (el historial lo guarda todo)',
   settings: 'Configuración',
   history: 'Historial',
   donate: 'Apoya el proyecto ❤',
@@ -398,7 +400,7 @@ const es: Dict = {
   noClaims: 'No hay afirmaciones verificables en este fragmento.',
   noSources: '⚠️ Sin fuentes: tómalo con cautela.',
   consulted: 'Fuentes consultadas en la búsqueda:',
-  emptyVideo: 'Siguiendo el video… las verificaciones aparecen aquí cada ~30 segundos de habla.',
+  emptyVideo: 'Siguiendo el video… las verificaciones aparecen aquí a medida que avanza.',
   emptyPanel:
     'Selecciona un texto en cualquier página, haz clic derecho y elige “Verificar con Fact-Checker”. Para videos, abre YouTube, Vimeo o Twitch, o haz clic derecho en una página con video y elige “Verificar el video de esta página” (atajo Alt+Shift+F).',
 
@@ -446,6 +448,7 @@ const es: Dict = {
   badgePaid: 'De pago: necesitas agregar crédito a tu cuenta de la IA',
   openKeyPage: 'Abrir la página de la clave ↗',
   keySaved: 'Clave de {0} ya guardada.',
+  keyRemoved: 'Clave de {0} eliminada.',
   keyDetected: 'Esta clave es de {0}, así que cambiamos la IA elegida. ',
   keyMismatch: '⚠️ Esta clave no parece de {0} (debería empezar con “{1}”). Revisa que copiaste la clave completa. ',
   testing: '⏳ Probando tu clave…',
@@ -546,7 +549,7 @@ const fr: Dict = {
   closePanel: 'Arrêter et fermer',
 
   clear: 'Effacer',
-  clearTitle: 'Supprimer cette liste',
+  clearTitle: 'Vider le panneau (l’historique garde tout)',
   settings: 'Paramètres',
   history: 'Historique',
   donate: 'Soutenir le projet ❤',
@@ -561,7 +564,7 @@ const fr: Dict = {
   noClaims: 'Aucune affirmation vérifiable dans cet extrait.',
   noSources: '⚠️ Sans sources : à prendre avec prudence.',
   consulted: 'Sources consultées lors de la recherche :',
-  emptyVideo: 'Suivi de la vidéo… les vérifications apparaissent ici toutes les ~30 secondes de parole.',
+  emptyVideo: 'Suivi de la vidéo… les vérifications apparaissent ici au fil de la lecture.',
   emptyPanel:
     'Sélectionnez un texte sur n’importe quelle page, faites un clic droit et choisissez « Vérifier avec Fact-Checker ». Pour les vidéos, ouvrez YouTube, Vimeo ou Twitch, ou faites un clic droit sur une page avec une vidéo et choisissez « Vérifier la vidéo de cette page » (raccourci Alt+Shift+F).',
 
@@ -609,6 +612,7 @@ const fr: Dict = {
   badgePaid: 'Payant : vous devez ajouter du crédit à votre compte IA',
   openKeyPage: 'Ouvrir la page de la clé ↗',
   keySaved: 'Clé {0} déjà enregistrée.',
+  keyRemoved: 'Clé {0} supprimée.',
   keyDetected: 'Cette clé appartient à {0}, nous avons donc changé l’IA choisie. ',
   keyMismatch: '⚠️ Cela ne ressemble pas à une clé {0} (elle devrait commencer par « {1} »). Vérifiez que vous avez copié la clé entière. ',
   testing: '⏳ Test de votre clé…',
@@ -709,7 +713,7 @@ const de: Dict = {
   closePanel: 'Stoppen und schließen',
 
   clear: 'Leeren',
-  clearTitle: 'Diese Liste löschen',
+  clearTitle: 'Panel leeren (der Verlauf behält alles)',
   settings: 'Einstellungen',
   history: 'Verlauf',
   donate: 'Projekt unterstützen ❤',
@@ -724,7 +728,7 @@ const de: Dict = {
   noClaims: 'Keine prüfbaren Aussagen in diesem Ausschnitt.',
   noSources: '⚠️ Keine Quellen: mit Vorsicht genießen.',
   consulted: 'Bei der Suche gefundene Quellen:',
-  emptyVideo: 'Verfolge das Video… Prüfungen erscheinen hier etwa alle 30 Sekunden Sprache.',
+  emptyVideo: 'Verfolge das Video… Prüfungen erscheinen hier, während es läuft.',
   emptyPanel:
     'Markiere einen Text auf einer beliebigen Seite, klicke mit der rechten Maustaste und wähle „Mit Fact-Checker prüfen“. Für Videos öffne YouTube, Vimeo oder Twitch, oder klicke mit der rechten Maustaste auf eine Seite mit Video und wähle „Video auf dieser Seite prüfen“ (Tastenkürzel Alt+Shift+F).',
 
@@ -772,6 +776,7 @@ const de: Dict = {
   badgePaid: 'Kostenpflichtig: Du musst Guthaben auf dein KI-Konto laden',
   openKeyPage: 'Schlüsselseite öffnen ↗',
   keySaved: '{0}-Schlüssel bereits gespeichert.',
+  keyRemoved: '{0}-Schlüssel entfernt.',
   keyDetected: 'Dieser Schlüssel gehört zu {0}, daher haben wir die gewählte KI gewechselt. ',
   keyMismatch: '⚠️ Das sieht nicht nach einem {0}-Schlüssel aus (er sollte mit „{1}“ beginnen). Prüfe, ob du den ganzen Schlüssel kopiert hast. ',
   testing: '⏳ Teste deinen Schlüssel…',
