@@ -2,7 +2,7 @@
 
 A Firefox (and Chrome) extension that fact-checks with AI, live, while you watch or read.
 
-- **Videos.** On YouTube, Vimeo and Twitch it asks whether you want to check the video you're watching. Say yes and a panel opens next to the player; every ~30 seconds of speech it sends the new claims to your AI, which checks them on the web. On any other site (Instagram, Facebook, TikTok, X, news sites…), right-click the page and choose **Check the video on this page**, or press **Alt+Shift+F**.
+- **Videos.** On YouTube, Vimeo and Twitch it asks whether you want to check the video you're watching. Say yes and a panel opens next to the player; about once a minute it sends what was said to your AI, which picks out the claims and checks them on the web. On any other site (Instagram, Facebook, TikTok, X, news sites…), right-click the page and choose **Check the video on this page**, or press **Alt+Shift+F**.
 - **Any text.** Select text on any page, right-click and choose **Check with Fact-Checker**. The result shows up in the browser sidebar.
 - **Live or recorded.** Captions are read straight from the player. When a video has no captions (most Twitch streams, most social media clips), the audio is transcribed instead.
 
@@ -32,7 +32,7 @@ Audio transcription uses a **Gemini** or **OpenAI** key, even if you fact-check 
 
 ## Setup for users
 
-The settings page opens by itself when the extension is installed (later: the ⚙︎ button in the panel). It is written for people who have never seen an API key:
+The settings page opens by itself after install, as long as no key is saved yet (later: the ⚙︎ button in the panel). It is written for people who have never seen an API key:
 
 1. **Choose your AI.** Gemini is preselected and recommended (cheapest with web search).
 2. **Get your key.** A numbered, step-by-step tutorial for each provider, with a button that opens the right page.
@@ -105,19 +105,21 @@ To load a build by hand in Firefox, open `about:debugging#/runtime/this-firefox`
 
 ```
 entrypoints/
-  background.ts           menus, shortcut, AI calls, transcription, history database
+  background.ts           menus, shortcut, AI call queue, chunk folding, transcription, history database
   youtube.content.ts      site adapters: where the video, captions and ads are
   vimeo.content.ts
   twitch.content.ts
   video-page.content.ts   injected on demand into any other page (activeTab)
   sidepanel/              check list: Firefox sidebar, Chrome side panel, or iframe next to a video
   archive/                history page
-  options/                onboarding: language, AI, key tutorial, key test, transcription status
+  options/                onboarding: language, AI, key tutorial, Save with key test, optional Gemini key for audio
 lib/
   video-session.ts        banner, panel, caption polling, audio capture and recording
-  providers.ts            AI table, the 5 API formats, transcription, friendly errors
+  queue.ts                one-at-a-time AI call queue with gap and retry-after pauses
+  providers.ts            AI table, the 5 API formats, transcription, retry policy, friendly errors
   factcheck.ts            prompt and parsing of the JSON answer
   history.ts              IndexedDB store, accessed by pages through messages
+  render.ts               check cards shared by the side panel and the history page
   i18n.ts                 dictionaries for the 5 languages
   sponsor.ts              sponsor JSON loading, validation and rendering
   captions.ts             rolling-caption dedupe and text-track choice
