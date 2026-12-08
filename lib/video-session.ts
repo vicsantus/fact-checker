@@ -1,5 +1,5 @@
 import { browser } from 'wxt/browser';
-import { newWords, pickTrack } from './captions';
+import { BLOCK_S, blockText, blocksDue, newWords, pickTrack, type Cue } from './captions';
 import { h } from './dom';
 import { lang, setLang, t } from './i18n';
 import { transcriberFor } from './providers';
@@ -19,6 +19,7 @@ export interface Site {
   session(): string | null; // id of the video on screen; null = not a video page
   video(): HTMLVideoElement | null | undefined;
   captions?(): string | null; // on-screen caption text, '' when silent, null when the video has no captions; default: text tracks
+  transcript?(session: string): Promise<Cue[] | null>; // the whole caption file, if the site loaded it; default: text-track cues
   isAd?(): boolean;
   enableCaptions?(): void | (() => void); // turn the site's CC on, return an undo
   room?(): HTMLElement | null; // element to shrink so the panel sits beside the video
@@ -67,6 +68,18 @@ function trackText(video: HTMLVideoElement): string | null {
   if (!track) return null;
   if (track.mode === 'disabled') track.mode = 'hidden'; // cues only load when the track isn't disabled
   return [...(track.activeCues ?? [])].map((c) => (c as VTTCue).text.replace(/<[^>]+>/g, '')).join(' ');
+}
+
+// Text-track cues the browser already loaded (a <track> file loads whole; streamed captions grow as it plays).
+async function trackCues(video: HTMLVideoElement): Promise<Cue[] | null> {
+  const tracks = [...video.textTracks];
+  const track = tracks[pickTrack(tracks, lang())];
+  if (!track?.cues?.length) return null;
+  return [...track.cues].map((c) => ({
+    start: c.startTime,
+    end: c.endTime,
+    text: (c as VTTCue).text.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim(),
+  }));
 }
 
 // One capture per <video>; captureStream can only be taken once per element in practice.
@@ -173,6 +186,36 @@ function capture(site: Site, session: string, root: ShadowRoot, theme: string, c
 
   if (site.audioFirst && canTranscribe) listen();
 
+  // Whole-transcript mode: each 5-minute block is sent shortly before it plays.
+  // Parts not covered by a sent block fall back to the per-minute flow below.
+  const sent = new Set<number>();
+  let fetching = false;
+  const blockOf = (video: HTMLVideoElement) => Math.floor(video.currentTime / BLOCK_S);
+  const covered = (video: HTMLVideoElement | null | undefined) => !!video && sent.has(blockOf(video));
+
+  async function prefetch(video: HTMLVideoElement) {
+    const due = blocksDue(video.currentTime, video.duration, sent);
+    if (!due.length || fetching) return;
+    fetching = true;
+    try {
+      const cues = await (site.transcript ? site.transcript(session) : trackCues(video));
+      for (const b of cues && running ? due : []) {
+        const text = blockText(cues!, b, video.duration);
+        if (text === undefined) continue; // transcript doesn't reach the block's end yet
+        sent.add(b);
+        if (b === blockOf(video)) buffer = ''; // those live captions are in the block
+        if (text.length < MIN_CHARS) continue; // music or silence
+        const before = b > 0 ? (blockText(cues!, b - 1, video.duration) ?? '') : '';
+        const range: [number, number] = [b * BLOCK_S, Math.min((b + 1) * BLOCK_S, video.duration)];
+        browser.runtime.sendMessage({ type: 'check', input: { ...meta(), text, previous: before.split(' ').slice(-40).join(' '), range } });
+      }
+    } catch (e) {
+      console.warn('[fact-checker] transcript', e);
+    } finally {
+      fetching = false;
+    }
+  }
+
   // Polling instead of observers: survives sites re-creating their caption DOM.
   const poll = setInterval(() => {
     const now = Date.now();
@@ -182,13 +225,17 @@ function capture(site: Site, session: string, root: ShadowRoot, theme: string, c
       lastSourceAt = lastCaptionAt = now;
       if (site.isAd?.()) return void (status.textContent = t('statusAd'));
     }
+    if (video && !video.paused) prefetch(video);
+    // A sent block already has this part's text, so live captions add nothing and never mean "no captions".
+    const inBlock = covered(video);
+    if (inBlock) lastSourceAt = lastCaptionAt = now;
     if (mode === 'captions') {
       const snapshot = site.captions ? site.captions() : video ? trackText(video) : null;
       if (snapshot !== null) lastSourceAt = now;
       const words = newWords(tail, snapshot ?? '');
       if (words.length) {
         tail = [...tail, ...words].slice(-60);
-        buffer += ` ${words.join(' ')}`;
+        if (!inBlock) buffer += ` ${words.join(' ')}`;
         lastCaptionAt = now;
       } else if (now - lastSourceAt > NO_SOURCE_MS || now - lastCaptionAt > SILENT_SOURCE_MS) {
         if (canTranscribe) listen();
@@ -196,11 +243,12 @@ function capture(site: Site, session: string, root: ShadowRoot, theme: string, c
       }
     }
     status.textContent = t(
-      mode === 'captions' ? 'statusCaptions' : mode === 'audio' ? 'statusAudio' : mode === 'blocked' ? 'statusAudioBlocked' : 'statusNoCaptions',
+      mode === 'captions' ? (inBlock ? 'statusBlocks' : 'statusCaptions') : mode === 'audio' ? 'statusAudio' : mode === 'blocked' ? 'statusAudioBlocked' : 'statusNoCaptions',
     );
   }, 500);
 
   const send = setInterval(() => {
+    if (covered(site.video())) buffer = '';
     if (buffer.length < MIN_CHARS) return;
     const text = buffer.trim();
     browser.runtime.sendMessage({ type: 'check', input: { ...meta(), text, previous } });

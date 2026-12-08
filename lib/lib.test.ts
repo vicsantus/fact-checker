@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { newWords, pickTrack } from './captions';
+import { blockText, blocksDue, newWords, parseJson3, pickTrack } from './captions';
 import { buildPrompt, parseClaims } from './factcheck';
 import { resolveLang, setLang } from './i18n';
 import { HttpError, cleanKey, detectProvider, friendlyError, isFatalError, isKeyError, providerMessage, retryDelayMs } from './providers';
@@ -50,6 +50,48 @@ describe('captions', () => {
     expect(pickTrack([tr('subtitles', 'de'), tr('captions', 'en')], 'fr')).toBe(1);
     expect(pickTrack([tr('chapters', 'en'), tr('subtitles', 'de')], 'fr')).toBe(1);
     expect(pickTrack([tr('metadata', 'en')], 'en')).toBe(-1);
+  });
+});
+
+describe('5-minute blocks', () => {
+  const cue = (start: number, text: string) => ({ start, end: start + 2, text });
+
+  it('reads YouTube json3 caption files', () => {
+    const json = {
+      events: [
+        { tStartMs: 0, dDurationMs: 7000, segs: [{ utf8: 'Tradutor: X\nRevisor: Y' }] },
+        { tStartMs: 7000, dDurationMs: 1000 }, // window event, no text
+        { tStartMs: 16760, dDurationMs: 5280, segs: [{ utf8: 'Há alguns' }, { utf8: ' anos' }] },
+        { tStartMs: 30000, segs: [{ utf8: '\n' }] },
+      ],
+    };
+    expect(parseJson3(json)).toEqual([
+      { start: 0, end: 7, text: 'Tradutor: X Revisor: Y' },
+      { start: 16.76, end: 22.04, text: 'Há alguns anos' },
+    ]);
+    expect(parseJson3(null)).toEqual([]);
+  });
+
+  it('sends the block being watched, and the next one 30 s before it starts', () => {
+    const sent = new Set<number>();
+    expect(blocksDue(0, 1250, sent)).toEqual([0]);
+    sent.add(0);
+    expect(blocksDue(200, 1250, sent)).toEqual([]);
+    expect(blocksDue(275, 1250, sent)).toEqual([1]);
+    expect(blocksDue(950, 1250, sent)).toEqual([3]); // seeking ahead skips (and doesn't pay for) blocks 1-2
+    expect(blocksDue(1180, 1250, sent)).toEqual([3, 4]); // last block: 1200-1250
+    expect(blocksDue(1180, 1190, new Set())).toEqual([3]); // no block after the end of the video
+    expect(blocksDue(10, Infinity, new Set())).toEqual([]); // live stream
+  });
+
+  it('waits until the transcript reaches the end of a block', () => {
+    const partial = [cue(10, 'a'), cue(290, 'b')];
+    expect(blockText(partial, 0, 1250)).toBeUndefined(); // still loading
+    const full = [...partial, cue(305, 'c'), cue(1200, 'd')];
+    expect(blockText(full, 0, 1250)).toBe('a b');
+    expect(blockText(full, 1, 1250)).toBe('c');
+    expect(blockText(full, 4, 1250)).toBe('d'); // last block: the video ends inside it
+    expect(blockText(full, 2, 1250)).toBe(''); // silent block
   });
 });
 

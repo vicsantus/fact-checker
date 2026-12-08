@@ -15,6 +15,13 @@ export const host = (url: string) => {
   }
 };
 
+// 300 -> "05:00", 3725 -> "1:02:05"
+export const clock = (s: number) => {
+  const t = Math.round(s);
+  const mmss = `${String(Math.floor(t / 60) % 60).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+  return t >= 3600 ? `${Math.floor(t / 3600)}:${mmss}` : mmss;
+};
+
 export const setupCard = () =>
   h('div', { class: 'card setup' },
     h('p', {}, t('setupText')),
@@ -44,7 +51,8 @@ function claimView(c: Claim, batchHasSources: boolean) {
 
 export function checkView(c: Check, onRemove?: () => void) {
   const when = new Date(c.ts).toLocaleString(lang(), { dateStyle: 'short', timeStyle: 'short' });
-  const origin = c.source === 'video' ? `${t('fromVideo')} · ${c.title || c.site}` : `${t('fromSelection')} · ${c.title || c.site}`;
+  const range = c.range ? ` ${clock(c.range[0])}–${clock(c.range[1])}` : '';
+  const origin = c.source === 'video' ? `${t('fromVideo')}${range} · ${c.title || c.site}` : `${t('fromSelection')} · ${c.title || c.site}`;
   const body =
     c.status === 'pending'
       ? h('p', { class: 'muted pending' },

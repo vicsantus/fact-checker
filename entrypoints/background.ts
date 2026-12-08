@@ -61,6 +61,7 @@ async function runCheck(input: CheckInput & { previous?: string }) {
   if (waiting) {
     waiting.input.text += ` ${input.text}`;
     waiting.check.excerpt = waiting.input.text.slice(0, 300);
+    if (waiting.input.range && input.range) waiting.input.range = waiting.check.range = [waiting.input.range[0], input.range[1]];
     return put({ ...waiting.check });
   }
 
