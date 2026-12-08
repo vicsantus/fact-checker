@@ -1,7 +1,7 @@
 import { buildPrompt, parseClaims, type CheckInput } from '@/lib/factcheck';
-import { ops, put, type Check } from '@/lib/history';
+import { failInterrupted, ops, put, type Check } from '@/lib/history';
 import { lang, setLang, t } from '@/lib/i18n';
-import { callAI, friendlyError, providerMessage, retryAfterMs, transcribe } from '@/lib/providers';
+import { callAI, friendlyError, isFatalError, providerMessage, retryAfterMs, transcribe, transcriberFor } from '@/lib/providers';
 import { createQueue } from '@/lib/queue';
 import { host } from '@/lib/render';
 import { settings } from '@/lib/storage';
@@ -18,6 +18,44 @@ const unsent = new Map<string, { input: CheckInput & { previous?: string }; chec
 const lastAudioText = new Map<string, string>();
 const queuedAudio = new Map<string, number>();
 
+// After an error retrying can't fix (bad key, billing off, no credit, daily quota),
+// video chunks for that provider are not sent: they would all fail the same way.
+// Each video is told once. Saving the settings or any success lifts the pause.
+// shortcut: blanket 30 min pause instead of each provider's real quota reset time.
+const HALT_MS = 30 * 60_000;
+const halted = new Map<string, { until: number; error: string; errorDetail?: string; told: Set<string> }>();
+
+type Meta = Omit<CheckInput, 'text'>;
+
+const errorCard = (meta: Meta, excerpt: string, error: string, errorDetail?: string): Check => ({
+  ...meta,
+  id: crypto.randomUUID(),
+  ts: Date.now(),
+  site: host(meta.url),
+  excerpt: excerpt.slice(0, 300),
+  status: 'error',
+  error,
+  errorDetail,
+  claims: [],
+  sources: [],
+});
+
+function halt(provider: string | undefined, e: unknown, session: string) {
+  if (provider && isFatalError(e))
+    halted.set(provider, { until: Date.now() + HALT_MS, error: friendlyError(e), errorDetail: providerMessage(e), told: new Set([session]) });
+}
+
+// true when this video chunk must not reach the AI.
+async function skipWhileHalted(provider: string | undefined, meta: Meta, excerpt: string) {
+  const h = provider ? halted.get(provider) : undefined;
+  if (!h || Date.now() > h.until) return false;
+  if (!h.told.has(meta.session)) {
+    h.told.add(meta.session);
+    await put(errorCard(meta, excerpt, h.error, h.errorDetail));
+  }
+  return true;
+}
+
 async function runCheck(input: CheckInput & { previous?: string }) {
   const waiting = input.source === 'video' ? unsent.get(input.session) : undefined;
   if (waiting) {
@@ -27,6 +65,7 @@ async function runCheck(input: CheckInput & { previous?: string }) {
   }
 
   const { text, previous, ...meta } = input;
+  if (input.source === 'video' && (await skipWhileHalted((await settings.getValue()).provider, meta, text))) return;
   const check: Check = {
     ...meta,
     id: crypto.randomUUID(),
@@ -41,18 +80,21 @@ async function runCheck(input: CheckInput & { previous?: string }) {
   if (input.source === 'video') unsent.set(input.session, job);
   await put(check);
 
+  let provider: string | undefined;
   try {
     const r = await ai(
       async () => {
         if (unsent.get(input.session) === job) unsent.delete(input.session); // from now on new chunks start a new check
         const s = await settings.getValue();
         setLang(s.lang);
+        provider = s.provider;
         const alreadyChecked =
           input.source === 'video' ? (await ops.recent(15, input.session)).flatMap((c) => c.claims.map((x) => x.claim)) : [];
         return callAI(s, buildPrompt(job.input, lang(), alreadyChecked, job.input.previous));
       },
       (until) => put({ ...check, waitUntil: until }),
     );
+    halted.delete(provider!);
     const claims = parseClaims(r.text);
     await put(
       claims
@@ -63,11 +105,14 @@ async function runCheck(input: CheckInput & { previous?: string }) {
     console.error('[fact-checker]', e);
     if (unsent.get(input.session) === job) unsent.delete(input.session);
     setLang((await settings.getValue()).lang);
+    halt(provider, e, input.session);
     await put({ ...check, waitUntil: undefined, status: 'error', error: friendlyError(e), errorDetail: providerMessage(e) });
   }
 }
 
-async function runAudioCheck(audio: string, mime: string, input: Omit<CheckInput, 'text'>) {
+async function runAudioCheck(audio: string, mime: string, input: Meta) {
+  const provider = transcriberFor(await settings.getValue());
+  if (await skipWhileHalted(provider, input, '')) return;
   // ponytail: when 2 chunks of this video already wait for transcription, drop the new one; a live stream can't build an endless backlog.
   const queued = queuedAudio.get(input.session) ?? 0;
   if (queued >= 2) return;
@@ -79,6 +124,7 @@ async function runAudioCheck(audio: string, mime: string, input: Omit<CheckInput
       started = true;
       return transcribe(await settings.getValue(), audio, mime);
     });
+    if (provider) halted.delete(provider);
     if (text.length < 40) return; // music, silence or a single word: nothing to check
     const previous = lastAudioText.get(input.session);
     lastAudioText.set(input.session, text.split(' ').slice(-40).join(' '));
@@ -87,18 +133,8 @@ async function runAudioCheck(audio: string, mime: string, input: Omit<CheckInput
     if (!started) queuedAudio.set(input.session, (queuedAudio.get(input.session) ?? 1) - 1);
     console.error('[fact-checker] transcription', e);
     setLang((await settings.getValue()).lang);
-    await put({
-      ...input,
-      id: crypto.randomUUID(),
-      ts: Date.now(),
-      site: host(input.url),
-      excerpt: '',
-      status: 'error',
-      error: friendlyError(e),
-      errorDetail: providerMessage(e),
-      claims: [],
-      sources: [],
-    });
+    halt(provider, e, input.session);
+    await put(errorCard(input, '', friendlyError(e), providerMessage(e)));
   }
 }
 
@@ -124,8 +160,11 @@ async function createMenus() {
 }
 
 export default defineBackground(() => {
-  createMenus();
-  settings.watch((next, prev) => next.lang !== prev?.lang && createMenus());
+  createMenus().then(() => failInterrupted(t('errInterrupted')));
+  settings.watch((next, prev) => {
+    halted.clear(); // keys or provider changed: let the next chunk try again
+    if (next.lang !== prev?.lang) createMenus();
+  });
 
   // Dev reloads and updates also fire "install"-like events: only onboard when no key is saved yet.
   browser.runtime.onInstalled.addListener(async () => {

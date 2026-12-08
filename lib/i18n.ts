@@ -36,6 +36,7 @@ const pt = {
   errTimeout: 'A IA demorou demais para responder.',
   errNetwork: 'Sem conexão com a IA. Verifique sua internet.',
   errFormat: 'A IA respondeu num formato inesperado. Tente de novo.',
+  errInterrupted: 'Checagem interrompida (o navegador ou a extensão foi reiniciado).',
 
   bannerAsk: '🔎 Quer checar os fatos deste vídeo com IA enquanto assiste?',
   bannerYes: 'Sim, checar',
@@ -200,6 +201,7 @@ const en: Dict = {
   errTimeout: 'The AI took too long to answer.',
   errNetwork: 'Could not reach the AI. Check your internet connection.',
   errFormat: 'The AI answered in an unexpected format. Try again.',
+  errInterrupted: 'Check interrupted (the browser or the extension restarted).',
 
   bannerAsk: '🔎 Want AI to fact-check this video while you watch?',
   bannerYes: 'Yes, check it',
@@ -362,6 +364,7 @@ const es: Dict = {
   errTimeout: 'La IA tardó demasiado en responder.',
   errNetwork: 'No se pudo conectar con la IA. Revisa tu internet.',
   errFormat: 'La IA respondió en un formato inesperado. Inténtalo de nuevo.',
+  errInterrupted: 'Verificación interrumpida (el navegador o la extensión se reinició).',
 
   bannerAsk: '🔎 ¿Quieres que la IA verifique los datos de este video mientras lo ves?',
   bannerYes: 'Sí, verificar',
@@ -524,6 +527,7 @@ const fr: Dict = {
   errTimeout: 'L’IA a mis trop de temps à répondre.',
   errNetwork: 'Impossible de joindre l’IA. Vérifiez votre connexion internet.',
   errFormat: 'L’IA a répondu dans un format inattendu. Réessayez.',
+  errInterrupted: 'Vérification interrompue (le navigateur ou l’extension a redémarré).',
 
   bannerAsk: '🔎 Voulez-vous que l’IA vérifie les faits de cette vidéo pendant que vous regardez ?',
   bannerYes: 'Oui, vérifier',
@@ -686,6 +690,7 @@ const de: Dict = {
   errTimeout: 'Die KI hat zu lange gebraucht.',
   errNetwork: 'Die KI ist nicht erreichbar. Prüfe deine Internetverbindung.',
   errFormat: 'Die KI hat in einem unerwarteten Format geantwortet. Versuche es erneut.',
+  errInterrupted: 'Prüfung unterbrochen (Browser oder Erweiterung wurde neu gestartet).',
 
   bannerAsk: '🔎 Soll die KI die Fakten in diesem Video prüfen, während du zuschaust?',
   bannerYes: 'Ja, prüfen',

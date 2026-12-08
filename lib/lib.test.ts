@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { newWords, pickTrack } from './captions';
 import { buildPrompt, parseClaims } from './factcheck';
 import { resolveLang, setLang } from './i18n';
-import { HttpError, cleanKey, detectProvider, friendlyError, isKeyError, providerMessage, retryDelayMs } from './providers';
+import { HttpError, cleanKey, detectProvider, friendlyError, isFatalError, isKeyError, providerMessage, retryDelayMs } from './providers';
 import { pickAd, sanitize } from './sponsor';
 
 describe('parseClaims', () => {
@@ -144,6 +144,19 @@ describe('provider errors', () => {
     expect(friendlyError(new HttpError(429, perMinute))).toContain('Too many checks');
     expect(friendlyError(new HttpError(429, '{"error":{"code":"insufficient_quota","message":"check your plan and billing"}}'))).toContain('out of credit');
     expect(friendlyError(new HttpError(400, '{"error":{"message":"Your credit balance is too low"}}'))).toContain('out of credit');
+  });
+
+  it('marks as fatal only errors the next chunk would hit again', () => {
+    expect(isFatalError(new Error('NO_KEY'))).toBe(true);
+    expect(isFatalError(new HttpError(401, '{}'))).toBe(true);
+    expect(isFatalError(new HttpError(429, freeTierSearch))).toBe(true);
+    expect(isFatalError(new HttpError(429, perDay))).toBe(true);
+    expect(isFatalError(new HttpError(429, '{"error":{"code":"insufficient_quota"}}'))).toBe(true);
+    expect(isFatalError(new HttpError(404, '{}'))).toBe(true);
+    expect(isFatalError(new HttpError(429, perMinute))).toBe(false);
+    expect(isFatalError(new HttpError(503, ''))).toBe(false);
+    expect(isFatalError(new HttpError(400, '{"error":{"message":"Request contains an invalid argument."}}'))).toBe(false);
+    expect(isFatalError(new TypeError('Failed to fetch'))).toBe(false);
   });
 
   it('flags only real key problems as key errors', () => {

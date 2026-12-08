@@ -108,6 +108,12 @@ async function clear(session?: string) {
   notify();
 }
 
+// Nothing is in flight when the background starts, so a "pending" check left
+// over was cut off (browser closed, service worker restarted) and never ends.
+export async function failInterrupted(error: string) {
+  for (const c of await scan((c) => c.status === 'pending', 0, Infinity)) await put({ ...c, status: 'error', error, waitUntil: undefined });
+}
+
 export const ops = { recent, query, all, remove, clear };
 type Ops = typeof ops;
 

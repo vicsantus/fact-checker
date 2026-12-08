@@ -312,6 +312,15 @@ const isCreditError = (e: HttpError) => /insufficient_quota|credit balance|insuf
 export const isKeyError = (e: unknown) =>
   e instanceof HttpError && !isCreditError(e) && (e.status === 401 || e.status === 403 || (e.status === 400 && /api[_ ]?key/i.test(e.detail)));
 
+// Errors the user has to fix (key, billing, credit, model) or that last the whole day:
+// sending the next video chunk would fail the same way.
+export function isFatalError(e: unknown): boolean {
+  if (e instanceof Error && e.message === 'NO_KEY') return true;
+  if (!(e instanceof HttpError)) return false;
+  if (isKeyError(e) || isCreditError(e) || e.status === 402 || e.status === 404) return true;
+  return e.status === 429 && (/limit: 0\b/.test(e.detail) || /PerDay/i.test(e.detail));
+}
+
 // Order matters: Google's "limit: 0" and per-minute messages also mention "billing".
 export function friendlyError(e: unknown): string {
   if (e instanceof HttpError) {
