@@ -35,6 +35,7 @@ const pt = {
   errNoKey: 'Nenhuma IA configurada ainda.',
   errTimeout: 'A IA demorou demais para responder.',
   errNetwork: 'Sem conexão com a IA. Verifique sua internet.',
+  errFormat: 'A IA respondeu num formato inesperado. Tente de novo.',
 
   bannerAsk: '🔎 Quer checar os fatos deste vídeo com IA enquanto assiste?',
   bannerYes: 'Sim, checar',
@@ -198,6 +199,7 @@ const en: Dict = {
   errNoKey: 'No AI connected yet.',
   errTimeout: 'The AI took too long to answer.',
   errNetwork: 'Could not reach the AI. Check your internet connection.',
+  errFormat: 'The AI answered in an unexpected format. Try again.',
 
   bannerAsk: '🔎 Want AI to fact-check this video while you watch?',
   bannerYes: 'Yes, check it',
@@ -359,6 +361,7 @@ const es: Dict = {
   errNoKey: 'Todavía no hay ninguna IA conectada.',
   errTimeout: 'La IA tardó demasiado en responder.',
   errNetwork: 'No se pudo conectar con la IA. Revisa tu internet.',
+  errFormat: 'La IA respondió en un formato inesperado. Inténtalo de nuevo.',
 
   bannerAsk: '🔎 ¿Quieres que la IA verifique los datos de este video mientras lo ves?',
   bannerYes: 'Sí, verificar',
@@ -520,6 +523,7 @@ const fr: Dict = {
   errNoKey: 'Aucune IA connectée pour l’instant.',
   errTimeout: 'L’IA a mis trop de temps à répondre.',
   errNetwork: 'Impossible de joindre l’IA. Vérifiez votre connexion internet.',
+  errFormat: 'L’IA a répondu dans un format inattendu. Réessayez.',
 
   bannerAsk: '🔎 Voulez-vous que l’IA vérifie les faits de cette vidéo pendant que vous regardez ?',
   bannerYes: 'Oui, vérifier',
@@ -681,6 +685,7 @@ const de: Dict = {
   errNoKey: 'Noch keine KI verbunden.',
   errTimeout: 'Die KI hat zu lange gebraucht.',
   errNetwork: 'Die KI ist nicht erreichbar. Prüfe deine Internetverbindung.',
+  errFormat: 'Die KI hat in einem unerwarteten Format geantwortet. Versuche es erneut.',
 
   bannerAsk: '🔎 Soll die KI die Fakten in diesem Video prüfen, während du zuschaust?',
   bannerYes: 'Ja, prüfen',

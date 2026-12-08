@@ -53,7 +53,12 @@ async function runCheck(input: CheckInput & { previous?: string }) {
       },
       (until) => put({ ...check, waitUntil: until }),
     );
-    await put({ ...check, waitUntil: undefined, status: 'done', claims: parseClaims(r.text), sources: r.sources });
+    const claims = parseClaims(r.text);
+    await put(
+      claims
+        ? { ...check, waitUntil: undefined, status: 'done', claims, sources: r.sources }
+        : { ...check, waitUntil: undefined, status: 'error', error: t('errFormat'), errorDetail: r.text.trim().slice(0, 220) || undefined },
+    );
   } catch (e) {
     console.error('[fact-checker]', e);
     if (unsent.get(input.session) === job) unsent.delete(input.session);
