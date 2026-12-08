@@ -2,7 +2,7 @@
 
 A Firefox (and Chrome) extension that fact-checks with AI, live, while you watch or read.
 
-- **Videos.** On YouTube, Vimeo and Twitch it asks whether you want to check the video you're watching. Say yes and a panel opens next to the player; about once a minute it sends what was said to your AI, which picks out the claims and checks them on the web. On any other site (Instagram, Facebook, TikTok, X, news sites…), right-click the page and choose **Check the video on this page**, or press **Alt+Shift+F**.
+- **Videos.** On YouTube, Vimeo and Twitch it asks whether you want to check the video you're watching. Say yes and a panel opens next to the player. When the video's whole transcript is available (recorded videos with captions), it is checked in 5-minute blocks, each sent just before it plays, so results show up ahead of the speech; otherwise (live streams), about once a minute it sends what was just said. Your AI picks out the claims and checks them on the web. On any other site (Instagram, Facebook, TikTok, X, news sites…), right-click the page and choose **Check the video on this page**, or press **Alt+Shift+F**.
 - **Any text.** Select text on any page, right-click and choose **Check with Fact-Checker**. The result shows up in the browser sidebar.
 - **Live or recorded.** Captions are read straight from the player. When a video has no captions (most Twitch streams, most social media clips), the audio is transcribed instead.
 
@@ -44,7 +44,9 @@ English, Português (Brasil), Español, Français and Deutsch. The language foll
 
 ## History
 
-Every check is kept in an IndexedDB database inside the extension, with no limit. The **History** page has full-text search, filters by verdict and by source (video or selected text), pagination, per-item delete, delete-all and JSON export.
+Every check is kept in an IndexedDB database inside the extension, with no limit. The **History** page has full-text search, filters by verdict and by source (video or selected text), pagination, per-item delete, delete-all and JSON export. The panel's **Clear** button only empties the panel; checks are deleted only on the History page, after a confirmation.
+
+To remove a key, empty its field in the settings and click **Save**.
 
 ## Sponsorship and donations
 
@@ -70,18 +72,21 @@ The JSON is validated: only `https` links and images are kept, links get `rel="s
 1. **Capture (content script, `lib/video-session.ts`).**
    - Every 500 ms the engine reads the captions currently on screen: YouTube's caption DOM, or the `<video>` element's text tracks elsewhere.
    - `newWords` keeps only the words it hasn't seen yet and appends them to a buffer.
-   - Once a minute, if the buffer holds at least 200 characters, it is sent to the background as one chunk, with the last 40 words of the previous chunk as context.
+   - **Whole transcript (recorded video):** YouTube's player downloads the full caption file once; the extension finds it through resource timing and reads it too. On Vimeo and other sites, the `<track>` cues are already loaded. The video is then checked in 5-minute blocks: the block playing now, and the next one 30 s before it starts. Blocks you skip are never sent, and live captions inside a sent block are ignored.
+   - **Otherwise** (live streams, captions that load as they play): once a minute, if the buffer holds at least 200 characters, it is sent to the background as one chunk, with the last 40 words of the previous chunk as context.
    - **No captions:** when the site has no caption source for 5 s (or captions are "on" but stay empty for 90 s), the engine records the video's audio instead, in 60 s pieces via `captureStream` + `MediaRecorder`, and sends each piece to be transcribed.
    - Ads and paused video never count as "no captions".
 2. **Queue (background, `lib/queue.ts`).** Every AI call (checks and transcriptions, from every tab) goes through a single queue:
    - one call at a time;
    - at least 4 s between starts (≤ 15 calls/min);
    - when the AI answers 429, the **whole queue** pauses for as long as the AI asks (`retry-after` or Google's `RetryInfo`; otherwise 15 s, 30 s, 60 s…) and the call is retried, up to 4 times. The card shows "the AI asked us to wait; trying again at HH:MM:SS".
-   - Errors that waiting can't fix (wrong key, billing off, daily limit, no credit) fail at once with a clear message.
+   - Errors that waiting can't fix (wrong key, billing off, daily limit, no credit) fail at once with a clear message, and video chunks for that AI are paused for 30 minutes: each video gets one error card instead of one per minute. Saving the settings, or any successful call, ends the pause. Selected-text checks are never paused.
 3. **Folding.** While a video's chunk is still waiting in the queue, newer chunks of the same video are appended to it instead of becoming new calls. A slow or rate-limited AI therefore gets fewer, bigger checks, never a growing backlog. At most 2 audio pieces per video wait for transcription; newer ones are dropped.
 4. **Check.**
    - The prompt (`lib/factcheck.ts`) asks for at most 5 verifiable claims, checked with the provider's web search, as JSON in the user's language.
    - It includes the claims already checked in this video so they aren't repeated.
+   - Page title, URL and earlier speech go in a separate `<context>` block, cleaned and marked as data, so a page can't slip instructions to the AI. Text over 12,000 characters is cut.
+   - An answer without a JSON array is shown as an error, not as "nothing to check".
    - `parseClaims` reads the JSON and the result is stored in IndexedDB (`lib/history.ts`).
 5. **Display.** Every open panel (side panel, in-page panel, history) is notified through a runtime message and re-reads its list from the background.
 
@@ -127,7 +132,8 @@ lib/
 
 ## Known limitations
 
-- **Cadence.** A video sends one chunk per minute of speech, about 60 checks per hour of video (plus 60 transcriptions when audio is used). APIs charge for this.
+- **Cadence.** A recorded video with captions costs about 12 checks per hour watched (5-minute blocks). Live streams and videos without a whole transcript send one chunk per minute, about 60 checks per hour (plus 60 transcriptions when audio is used). APIs charge for this.
+- **YouTube blocks.** They reuse the caption file YouTube's player downloads, an internal format; if YouTube changes it, videos fall back to one check per minute. Not yet verified in Firefox.
 - **Audio capture.** It does not work on DRM-protected video (Netflix, Prime Video…) or on cross-origin video without CORS.
 - **Firefox audio playback.** Firefox routes a captured video's sound into the capture, so the extension plays it back through Web Audio. Check that the volume behaves in your Firefox version.
 - **Embedded players.** Players embedded from another domain (a YouTube embed inside a news article) are not reached by the on-demand check.
